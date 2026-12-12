@@ -1,0 +1,26 @@
+name: Build Farm Intelligence
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: StardewModders/mod-reference-assemblies
+          path: gamerefs
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: unzip -o FarmIntelligence-source.zip -d src
+      - run: dotnet build src/FarmIntelligence/FarmIntelligence.csproj -c Release -p:GamePath="$GITHUB_WORKSPACE/gamerefs"
+      - run: |
+          mkdir -p out/FarmIntelligence
+          cp src/FarmIntelligence/bin/Release/net6.0/FarmIntelligence.dll out/FarmIntelligence/
+          cp src/FarmIntelligence/manifest.json out/FarmIntelligence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FarmIntelligence
+          path: out
